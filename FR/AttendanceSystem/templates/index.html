@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Face Attendance System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',sans-serif;background:#0f1117;color:#e1e4e8;min-height:100vh;}
+
+  nav{background:#161b22;border-bottom:1px solid #30363d;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-size:18px;font-weight:700;color:#58a6ff;display:flex;align-items:center;gap:8px;}
+  .nav-links a{color:#8b949e;text-decoration:none;margin-left:24px;font-size:14px;font-weight:500;transition:color .2s;}
+  .nav-links a:hover,.nav-links a.active{color:#58a6ff;}
+
+  .container{max-width:1100px;margin:0 auto;padding:32px 20px;}
+  h1{font-size:26px;font-weight:700;margin-bottom:4px;}
+  .subtitle{color:#8b949e;font-size:14px;margin-bottom:32px;}
+
+  .tabs{display:flex;gap:4px;background:#161b22;padding:4px;border-radius:10px;margin-bottom:28px;border:1px solid #30363d;width:fit-content;}
+  .tab{padding:8px 20px;border-radius:7px;cursor:pointer;font-size:14px;font-weight:500;color:#8b949e;transition:all .2s;border:none;background:transparent;}
+  .tab.active{background:#21262d;color:#e1e4e8;box-shadow:0 1px 4px rgba(0,0,0,.4);}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  @media(max-width:700px){.grid{grid-template-columns:1fr;}}
+
+  .card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px;}
+  .card h3{font-size:15px;font-weight:600;margin-bottom:16px;color:#e1e4e8;}
+
+  .cam-wrap{position:relative;border-radius:10px;overflow:hidden;background:#0d1117;aspect-ratio:4/3;}
+  #video{width:100%;height:100%;object-fit:cover;display:block;}
+  .cam-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+  .scan-box{width:180px;height:180px;border:2px solid #58a6ff;border-radius:12px;position:relative;opacity:.7;}
+  .scan-box::before,.scan-box::after{content:'';position:absolute;width:20px;height:20px;border-color:#58a6ff;border-style:solid;}
+  .scan-box::before{top:-2px;left:-2px;border-width:3px 0 0 3px;border-radius:4px 0 0 0;}
+  .scan-box::after{bottom:-2px;right:-2px;border-width:0 3px 3px 0;border-radius:0 0 4px 0;}
+  .scan-line{position:absolute;width:100%;height:2px;background:linear-gradient(90deg,transparent,#58a6ff,transparent);animation:scan 2s linear infinite;}
+  @keyframes scan{0%{top:0}100%{top:100%}}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s;}
+  .btn-primary{background:#238636;color:#fff;}
+  .btn-primary:hover{background:#2ea043;}
+  .btn-blue{background:#1f6feb;color:#fff;}
+  .btn-blue:hover{background:#388bfd;}
+  .btn-red{background:#da3633;color:#fff;}
+  .btn-red:hover{background:#f85149;}
+  .btn-outline{background:transparent;color:#8b949e;border:1px solid #30363d;}
+  .btn-outline:hover{border-color:#58a6ff;color:#58a6ff;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .btn-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+
+  .form-group{margin-bottom:14px;}
+  label{display:block;font-size:13px;font-weight:500;color:#8b949e;margin-bottom:6px;}
+  input{width:100%;padding:9px 12px;background:#0d1117;border:1px solid #30363d;border-radius:8px;color:#e1e4e8;font-size:14px;outline:none;transition:border .2s;}
+  input:focus{border-color:#58a6ff;}
+
+  #status{margin-top:16px;padding:12px 16px;border-radius:8px;font-size:14px;font-weight:500;display:none;}
+  .status-success{background:#0d2818;border:1px solid #238636;color:#3fb950;}
+  .status-error{background:#2d1315;border:1px solid #da3633;color:#f85149;}
+  .status-info{background:#0c1929;border:1px solid #1f6feb;color:#58a6ff;}
+
+  .conf-badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;background:#0d2818;color:#3fb950;border:1px solid #238636;}
+
+  .table-wrap{overflow-x:auto;margin-top:16px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:10px 12px;color:#8b949e;font-weight:500;border-bottom:1px solid #30363d;}
+  td{padding:10px 12px;border-bottom:1px solid #21262d;color:#c9d1d9;}
+  tr:last-child td{border-bottom:none;}
+  .badge{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+  .badge-green{background:#0d2818;color:#3fb950;}
+  .badge-yellow{background:#2d2100;color:#d29922;}
+
+  .mode-toggle{display:flex;gap:8px;margin-bottom:16px;}
+  .mode-btn{flex:1;padding:9px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#8b949e;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s;text-align:center;}
+  .mode-btn.active{border-color:#58a6ff;color:#58a6ff;background:#0c1929;}
+
+  canvas{display:none;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🧠 FaceAttend</div>
+  <div class="nav-links">
+    <a href="/" class="active">Attendance</a>
+    <a href="/admin">Admin Dashboard</a>
+  </div>
+</nav>
+
+<div class="container">
+  <h1>Face Recognition Attendance</h1>
+  <p class="subtitle">Mark your attendance using facial recognition — fast, accurate, contactless.</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('mark')">📸 Mark Attendance</button>
+    <button class="tab" onclick="switchTab('register')">➕ Register Employee</button>
+  </div>
+
+  <div id="tab-mark">
+    <div class="grid">
+      <div class="card">
+        <h3>📷 Live Camera</h3>
+        <div class="cam-wrap">
+          <video id="video" autoplay muted playsinline></video>
+          <div class="cam-overlay"><div class="scan-box"><div class="scan-line"></div></div></div>
+        </div>
+        <div class="mode-toggle" style="margin-top:14px;">
+          <div class="mode-btn active" id="mode-checkin" onclick="setMode('checkin')">🟢 Check In</div>
+          <div class="mode-btn" id="mode-checkout" onclick="setMode('checkout')">🔴 Check Out</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="markAttendance()">📸 Capture & Mark</button>
+          <button class="btn btn-outline" onclick="startCamera()">🔄 Restart Cam</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📋 Today's Log</h3>
+        <div id="today-log" style="color:#8b949e;font-size:14px;">Loading...</div>
+      </div>
+    </div>
+    <div id="status"></div>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <div id="tab-register" style="display:none;">
+    <div class="grid">
+      <div class="card">
+        <h3>👤 Capture Face Photo</h3>
+        <div class="cam-wrap">
+          <video id="video2" autoplay muted playsinline></video>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-blue" onclick="captureForRegister()">📸 Take Photo</button>
+          <button class="btn btn-outline" id="retake-btn" onclick="retake()" style="display:none;">🔄 Retake</button>
+        </div>
+        <canvas id="canvas2" style="display:none;width:100%;border-radius:10px;margin-top:10px;"></canvas>
+      </div>
+
+      <div class="card">
+        <h3>📝 Employee Details</h3>
+        <div class="form-group">
+          <label>Employee ID</label>
+          <input type="text" id="emp_id" placeholder="e.g. EMP001"/>
+        </div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="emp_name" placeholder="e.g. John Doe"/>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="registerEmployee()">✅ Register Employee</button>
+        </div>
+        <div id="reg-status" style="margin-top:14px;padding:12px 16px;border-radius:8px;font-size:14px;font-weight:500;display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let stream, capturedImage = null, mode = 'checkin';
+
+async function startCamera() {
+  try {
+    if(stream) stream.getTracks().forEach(t => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});
+    const v1 = document.getElementById('video');
+    const v2 = document.getElementById('video2');
+    if(v1) v1.srcObject = stream;
+    if(v2) v2.srcObject = stream;
+  } catch(e) {
+    showStatus('❌ Camera access denied. Please allow camera.', 'error');
+  }
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('mode-checkin').classList.toggle('active', m==='checkin');
+  document.getElementById('mode-checkout').classList.toggle('active', m==='checkout');
+}
+
+function switchTab(t) {
+  document.getElementById('tab-mark').style.display = t==='mark' ? '' : 'none';
+  document.getElementById('tab-register').style.display = t==='register' ? '' : 'none';
+  document.querySelectorAll('.tab').forEach((el,i) => el.classList.toggle('active', (i===0&&t==='mark')||(i===1&&t==='register')));
+  startCamera();
+}
+
+function captureFrame(videoId, canvasId) {
+  const video  = document.getElementById(videoId);
+  const canvas = document.getElementById(canvasId);
+  canvas.width  = video.videoWidth  || 640;
+  canvas.height = video.videoHeight || 480;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  return canvas.toDataURL('image/jpeg', 0.9);
+}
+
+async function markAttendance() {
+  showStatus('⏳ Scanning face...', 'info');
+  const image = captureFrame('video', 'canvas');
+  const res = await fetch('/mark', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({image, mode})
+  });
+  const data = await res.json();
+  if(data.success) {
+    showStatus(`${data.message} &nbsp;<span class="conf-badge">${data.confidence}% match</span>`, 'success');
+    loadTodayLog();
+  } else {
+    showStatus(`❌ ${data.message}`, 'error');
+  }
+}
+
+function captureForRegister() {
+  capturedImage = captureFrame('video2', 'canvas2');
+  const c = document.getElementById('canvas2');
+  c.style.display = 'block';
+  document.getElementById('retake-btn').style.display = 'inline-flex';
+}
+
+function retake() {
+  capturedImage = null;
+  document.getElementById('canvas2').style.display = 'none';
+  document.getElementById('retake-btn').style.display = 'none';
+}
+
+async function registerEmployee() {
+  const emp_id = document.getElementById('emp_id').value.trim();
+  const name   = document.getElementById('emp_name').value.trim();
+
+  if(!emp_id || !name) { showRegStatus('⚠️ Fill in Employee ID and Name.', 'error'); return; }
+  if(!capturedImage)   { showRegStatus('⚠️ Take a photo first.', 'error'); return; }
+
+  showRegStatus('⏳ Registering...', 'info');
+  const res  = await fetch('/register', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({emp_id, name, image: capturedImage})
+  });
+  const data = await res.json();
+  showRegStatus(data.success ? `✅ ${data.message}` : `❌ ${data.message}`, data.success ? 'success' : 'error');
+  if(data.success) {
+    document.getElementById('emp_id').value = '';
+    document.getElementById('emp_name').value = '';
+    retake();
+  }
+}
+
+async function loadTodayLog() {
+  const res  = await fetch('/records');
+  const rows = await res.json();
+  const today = new Date().toISOString().slice(0,10);
+  const todayRows = rows.filter(r => r.Date === today);
+  const div = document.getElementById('today-log');
+  if(!todayRows.length) { div.innerHTML = '<p style="color:#8b949e;">No attendance marked today yet.</p>'; return; }
+  div.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>In</th><th>Out</th><th>Status</th></tr></thead>
+    <tbody>${todayRows.map(r=>`<tr>
+      <td>${r.EmpID}</td><td>${r.Name}</td>
+      <td>${r.CheckIn||'--'}</td><td>${r.CheckOut||'--'}</td>
+      <td><span class="badge ${r.CheckOut?'badge-green':'badge-yellow'}">${r.CheckOut?'Complete':'In Office'}</span></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function showStatus(msg, type) {
+  const el = document.getElementById('status');
+  el.className = `status-${type}`;
+  el.innerHTML = msg;
+  el.style.display = 'block';
+  if(type !== 'info') setTimeout(()=>el.style.display='none', 5000);
+}
+
+function showRegStatus(msg, type) {
+  const el = document.getElementById('reg-status');
+  el.style.display = 'block';
+  el.innerHTML = msg;
+  if(type==='success'){el.style.background='#0d2818';el.style.border='1px solid #238636';el.style.color='#3fb950';}
+  else if(type==='error'){el.style.background='#2d1315';el.style.border='1px solid #da3633';el.style.color='#f85149';}
+  else{el.style.background='#0c1929';el.style.border='1px solid #1f6feb';el.style.color='#58a6ff';}
+}
+
+startCamera();
+loadTodayLog();
+setInterval(loadTodayLog, 10000);
+</script>
+</body>
+</html>

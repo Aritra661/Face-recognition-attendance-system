@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Dashboard — FaceAttend</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',sans-serif;background:#0f1117;color:#e1e4e8;min-height:100vh;}
+
+  nav{background:#161b22;border-bottom:1px solid #30363d;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-size:18px;font-weight:700;color:#58a6ff;display:flex;align-items:center;gap:8px;}
+  .nav-links a{color:#8b949e;text-decoration:none;margin-left:24px;font-size:14px;font-weight:500;transition:color .2s;}
+  .nav-links a:hover,.nav-links a.active{color:#58a6ff;}
+
+  .container{max-width:1200px;margin:0 auto;padding:32px 20px;}
+  h1{font-size:26px;font-weight:700;margin-bottom:4px;}
+  .subtitle{color:#8b949e;font-size:14px;margin-bottom:32px;}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+  @media(max-width:700px){.stats{grid-template-columns:1fr 1fr;}}
+  .stat-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;}
+  .stat-label{font-size:12px;color:#8b949e;font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+  .stat-value{font-size:28px;font-weight:700;color:#e1e4e8;}
+  .stat-sub{font-size:12px;color:#8b949e;margin-top:4px;}
+
+  .card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px;margin-bottom:24px;}
+  .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .card h3{font-size:15px;font-weight:600;}
+
+  .filter-bar{display:flex;gap:10px;flex-wrap:wrap;}
+  input,select{padding:8px 12px;background:#0d1117;border:1px solid #30363d;border-radius:8px;color:#e1e4e8;font-size:13px;outline:none;transition:border .2s;}
+  input:focus,select:focus{border-color:#58a6ff;}
+  select option{background:#161b22;}
+
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:10px 12px;color:#8b949e;font-weight:500;border-bottom:1px solid #30363d;white-space:nowrap;}
+  td{padding:10px 12px;border-bottom:1px solid #21262d;color:#c9d1d9;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#1c2128;}
+  .badge{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+  .badge-green{background:#0d2818;color:#3fb950;}
+  .badge-yellow{background:#2d2100;color:#d29922;}
+  .badge-blue{background:#0c1929;color:#58a6ff;}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s;}
+  .btn-primary{background:#238636;color:#fff;}
+  .btn-primary:hover{background:#2ea043;}
+  .btn-red{background:transparent;color:#f85149;border:1px solid #da3633;font-size:12px;padding:4px 10px;}
+  .btn-red:hover{background:#2d1315;}
+
+  .emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+  .emp-card{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:16px;text-align:center;position:relative;}
+  .emp-avatar{width:56px;height:56px;background:#21262d;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;}
+  .emp-avatar img{width:100%;height:100%;object-fit:cover;}
+  .emp-name{font-size:14px;font-weight:600;margin-bottom:2px;}
+  .emp-id{font-size:12px;color:#8b949e;}
+  .delete-btn{position:absolute;top:8px;right:8px;}
+
+  .pagination{display:flex;gap:6px;justify-content:flex-end;margin-top:14px;}
+  .page-btn{padding:6px 12px;border-radius:6px;border:1px solid #30363d;background:transparent;color:#8b949e;cursor:pointer;font-size:12px;transition:all .2s;}
+  .page-btn.active,.page-btn:hover{border-color:#58a6ff;color:#58a6ff;}
+
+  .empty{text-align:center;padding:32px;color:#8b949e;font-size:14px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🧠 FaceAttend</div>
+  <div class="nav-links">
+    <a href="/">Attendance</a>
+    <a href="/admin" class="active">Admin Dashboard</a>
+  </div>
+</nav>
+
+<div class="container">
+  <h1>Admin Dashboard</h1>
+  <p class="subtitle">Monitor attendance, manage employees, and export reports.</p>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Total Employees</div>
+      <div class="stat-value" id="total-emp">—</div>
+      <div class="stat-sub">Registered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Present Today</div>
+      <div class="stat-value" id="present-today">—</div>
+      <div class="stat-sub" id="today-date">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Checked Out</div>
+      <div class="stat-value" id="checked-out">—</div>
+      <div class="stat-sub">Today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Records</div>
+      <div class="stat-value" id="total-records">—</div>
+      <div class="stat-sub">All time</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>📋 Attendance Log</h3>
+      <a href="/download" class="btn btn-primary">⬇️ Export CSV</a>
+    </div>
+    <div class="filter-bar" style="margin-bottom:16px;">
+      <input type="text" id="search" placeholder="🔍 Search name or ID..." oninput="renderTable()" style="width:220px;"/>
+      <input type="date" id="filter-date" onchange="renderTable()"/>
+      <select id="filter-status" onchange="renderTable()">
+        <option value="">All Status</option>
+        <option value="Present">Present</option>
+        <option value="Absent">Absent</option>
+      </select>
+      <button class="btn" style="background:#21262d;color:#8b949e;" onclick="clearFilters()">✕ Clear</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Emp ID</th><th>Name</th><th>Date</th><th>Check In</th><th>Check Out</th><th>Status</th></tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>👥 Registered Employees</h3>
+    </div>
+    <div class="emp-grid" id="emp-grid"><p class="empty">Loading...</p></div>
+  </div>
+</div>
+
+<script>
+let allRecords = [], allEmployees = [], page = 1;
+const PER_PAGE = 10;
+const today = new Date().toISOString().slice(0,10);
+
+document.getElementById('today-date').textContent = today;
+
+async function loadData() {
+  const [recRes, empRes] = await Promise.all([fetch('/records'), fetch('/employees')]);
+  allRecords   = await recRes.json();
+  allEmployees = await empRes.json();
+  updateStats();
+  renderTable();
+  renderEmployees();
+}
+
+function updateStats() {
+  const todayRecs = allRecords.filter(r => r.Date === today);
+  document.getElementById('total-emp').textContent    = allEmployees.length;
+  document.getElementById('present-today').textContent = todayRecs.length;
+  document.getElementById('checked-out').textContent   = todayRecs.filter(r => r.CheckOut).length;
+  document.getElementById('total-records').textContent = allRecords.length;
+}
+
+function renderTable() {
+  const search = document.getElementById('search').value.toLowerCase();
+  const date   = document.getElementById('filter-date').value;
+  const status = document.getElementById('filter-status').value;
+
+  let filtered = allRecords.filter(r => {
+    const matchSearch = !search || r.Name.toLowerCase().includes(search) || r.EmpID.toLowerCase().includes(search);
+    const matchDate   = !date   || r.Date === date;
+    const matchStatus = !status || r.Status === status;
+    return matchSearch && matchDate && matchStatus;
+  });
+
+  const total = filtered.length;
+  const pages = Math.ceil(total / PER_PAGE) || 1;
+  if(page > pages) page = 1;
+  const slice = filtered.slice((page-1)*PER_PAGE, page*PER_PAGE);
+
+  const tbody = document.getElementById('table-body');
+  if(!slice.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty">No records found.</td></tr>`;
+  } else {
+    tbody.innerHTML = slice.map(r => `<tr>
+      <td><span class="badge badge-blue">${r.EmpID}</span></td>
+      <td>${r.Name}</td>
+      <td>${r.Date}</td>
+      <td>${r.CheckIn||'--'}</td>
+      <td>${r.CheckOut||'--'}</td>
+      <td><span class="badge ${r.Status==='Present'?'badge-green':'badge-yellow'}">${r.Status}</span></td>
+    </tr>`).join('');
+  }
+
+  const pg = document.getElementById('pagination');
+  if(pages <= 1) { pg.innerHTML=''; return; }
+  pg.innerHTML = Array.from({length:pages},(_,i)=>
+    `<button class="page-btn ${i+1===page?'active':''}" onclick="goPage(${i+1})">${i+1}</button>`
+  ).join('');
+}
+
+function goPage(p) { page = p; renderTable(); }
+
+function clearFilters() {
+  document.getElementById('search').value = '';
+  document.getElementById('filter-date').value = '';
+  document.getElementById('filter-status').value = '';
+  page = 1;
+  renderTable();
+}
+
+function renderEmployees() {
+  const grid = document.getElementById('emp-grid');
+  if(!allEmployees.length) { grid.innerHTML = '<p class="empty">No employees registered yet.</p>'; return; }
+  grid.innerHTML = allEmployees.map(e => `
+    <div class="emp-card" id="emp-${e.emp_id}">
+      <div class="emp-avatar">
+        <img src="/data/faces/${e.emp_id}_${e.name}.jpg" onerror="this.style.display='none';this.parentNode.innerHTML='👤'"/>
+      </div>
+      <div class="emp-name">${e.name}</div>
+      <div class="emp-id">${e.emp_id}</div>
+      <button class="btn btn-red delete-btn" onclick="deleteEmployee('${e.emp_id}','${e.name}')">✕</button>
+    </div>`).join('');
+}
+
+async function deleteEmployee(emp_id, name) {
+  if(!confirm(`Delete ${name} (${emp_id})? This will remove their face data.`)) return;
+  const res  = await fetch('/delete_employee', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({emp_id, name})
+  });
+  const data = await res.json();
+  if(data.success) loadData();
+  else alert(data.message);
+}
+
+loadData();
+setInterval(loadData, 15000);
+</script>
+</body>
+</html>
